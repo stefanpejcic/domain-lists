@@ -22,7 +22,7 @@ Last update: <span class="font-medium text-gray-900">{{ summary.last_updated }}<
 
 {% block main %}
     <main
-        class="md:pt-10 px-4 mx-auto max-w-7xl md:px-6 lg:px-8 pb-8"
+        class="dl-main"
         x-data="{
             moves: [],
             search: {{ search | tojson | forceescape }},

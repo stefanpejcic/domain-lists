@@ -1,0 +1,461 @@
+<!doctype html>
+{% set h = home %}
+{% set n = "{:,}".format %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var d = document.documentElement, m = window.matchMedia('(prefers-color-scheme: dark)'), t;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (t === 'light' || t === 'dark') d.dataset.theme = t;
+      window.applyTheme = function () { d.dataset.mode = d.dataset.theme || (m.matches ? 'dark' : 'light'); };
+      window.applyTheme();
+      if (m.addEventListener) m.addEventListener('change', window.applyTheme);
+    })();
+  </script>
+  <title>Free lists of newly registered and deleted domains in {{ n(summary.tlds) }} TLDs | {{ site_name }}</title>
+  <meta name="description" content="Free daily lists of newly registered, deleted and pending delete domains in {{ n(summary.tlds) }} gTLDs from ICANN zone files, plus domain counts and DNS provider changes. No sign-up, no API key.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{{ site_url }}/">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free domain lists for every gTLD | {{ site_name }}">
+  <meta property="og:url" content="{{ site_url }}/">
+  {% set og_image = og_image_url() %}{% if og_image %}<meta property="og:image" content="{{ site_url }}{{ og_image }}"><meta name="twitter:card" content="summary_large_image">{% endif %}
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Cpath d='M9.5 10.5h13l-13 11h13' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="alternate" type="text/plain" title="Site summary for LLMs" href="{{ site_url }}/llms.txt">
+  <link rel="alternate" type="application/json" title="OpenAPI" href="{{ site_url }}/api/v1/openapi.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Archivo:wdth,wght@62..125,700..800&display=swap">
+  <link rel="stylesheet" href="{{ static_url('css/home.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="{{ static_url('js/home.js') }}" defer></script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "WebSite", "name": {{ site_name | tojson }}, "url": "{{ site_url }}/"}
+  </script>
+</head>
+<body>
+  <script id="tlds-data" type="application/json">{{ tlds | tojson }}</script>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="{{ site_name }} home">
+        <svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0284c7"/><path d="M9.5 10.5h13l-13 11h13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>{{ site_name_word }}<span class="brand-tld">{{ site_name_rest }}</span></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="{{ url_for('dropped') }}">Dropped</a>
+        <a href="{{ url_for('pending_drop') }}">Pending drop</a>
+        <a href="{{ url_for('providers_page') }}">Providers</a>
+        <a href="{{ url_for('moves') }}">Moves</a>
+        <a href="{{ url_for('threats') }}">Threats</a>
+      </nav>
+      <div class="top-end">
+        <a class="btn gh" href="https://github.com/stefanpejcic/domain-lists" aria-label="domain-lists on GitHub" title="Source on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.3 18.3 4.6 18.3 4.6c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z" /></svg>
+        </a>
+        <a class="btn btn-primary demo-btn" href="#tlds">Download a list</a>
+        <button class="btn btn-icon menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="b-hero">
+      {% include "_hero_waves.html" %}
+      <div class="wrap">
+        <h1>Every domain, <span class="b-mark" style="--c: #34d399">new</span> and <span class="b-mark" style="--c: #f87171">dropped</span>, every day.</h1>
+        <div class="b-top">
+          <div>
+            <p class="lead">Daily lists from the zone files of all {{ n(summary.tlds) }} generic TLDs: what was registered today, what was deleted, what drops next, and which DNS provider every domain moved to.</p>
+            <div class="actions">
+              <a class="btn btn-primary btn-lg" href="#tlds">Download today's lists<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" /></svg></a>
+              <a class="btn btn-lg" href="{{ url_for('api_index') }}" target="_blank" rel="noopener">Use the API</a>
+            </div>
+          </div>
+          <div class="b-facts">
+            <span><strong>Updated {{ (summary.last_updated or '')[:10] }}</strong>, {{ (summary.last_updated or '')[11:16] }} CET</span>
+            <span>From ICANN CZDS zone files</span>
+            <span>Free, no account, no API key</span>
+          </div>
+        </div>
+
+        <div class="b-stage slider" data-slider aria-roledescription="carousel" aria-label="Today's lists">
+          <div class="frame slides">
+            {% set s = h.samples %}
+            {% macro panel(i, title, sub, href, link) %}
+            <div class="dl-panel" data-slide="{{ i }}" {{ 'hidden' if i }}>
+              <div class="dl-panel-head">
+                <div><strong>{{ title }}</strong><span>{{ sub }}</span></div>
+                <a href="{{ href }}">{{ link }} →</a>
+              </div>
+              {{ caller() }}
+            </div>
+            {% endmacro %}
+
+            {% call panel(0, "DNS providers", n(h.provider_count) ~ " providers, share of " ~ n(summary.domains) ~ " domains", url_for('providers_page'), "Full ranking") %}
+            {% set top = h.providers[0].share if h.providers else 1 %}
+            <table class="dl-table">
+              <thead><tr><th>Provider</th><th style="width:45%">Share</th><th class="r">Domains</th><th class="r">Net today</th></tr></thead>
+              <tbody>{% for p in h.providers %}<tr><td><strong>{{ p.label | provider_name }}</strong></td><td><span class="dl-bar"><i style="width:{{ p.share / top * 100 }}%"></i></span><span class="mono small">{{ "%.1f" | format(p.share) }}%</span></td><td class="r mono">{{ n(p.domains) }}</td><td class="r mono {{ 'up' if p.net >= 0 else 'down' }}">{{ "{:+,}".format(p.net) }}</td></tr>{% endfor %}</tbody>
+            </table>
+            {% endcall %}
+
+            {% call panel(1, "Registered today", n(summary.new) ~ " new domains · " ~ summary.date, "/tld/com/new", "All new .com domains") %}
+            <table class="dl-table">
+              <thead><tr><th>Domain</th><th>TLD</th><th class="r">First seen</th></tr></thead>
+              <tbody>{% for r in s.new %}<tr><td class="mono"><span class="dot dot-new"></span>{{ r[0] | to_unicode }}</td><td>.{{ r[0].rsplit('.', 1)[-1] }}</td><td class="r muted">{{ summary.date }}</td></tr>{% endfor %}</tbody>
+            </table>
+            {% endcall %}
+
+            {% call panel(2, "Deleted today", n(summary.deleted) ~ " domains left the zone files", url_for('dropped'), "Every dropped domain") %}
+            <table class="dl-table">
+              <thead><tr><th>Domain</th><th>TLD</th><th class="r">Status</th></tr></thead>
+              <tbody>{% for r in s.deleted %}<tr><td class="mono"><span class="dot dot-del"></span>{{ r[0] | to_unicode }}</td><td>.{{ r[0].rsplit('.', 1)[-1] }}</td><td class="r muted">left the zone</td></tr>{% endfor %}</tbody>
+            </table>
+            {% endcall %}
+
+
+            {% call panel(3, "Moved DNS provider", n(summary.moved or 0) ~ " domains changed nameservers since yesterday", url_for('moves'), "Every move") %}
+            <table class="dl-table">
+              <thead><tr><th>Domain</th><th>From</th><th>To</th></tr></thead>
+              <tbody>{% for r in s.moved %}<tr><td class="mono"><span class="dot dot-mov"></span>{{ r[0] | to_unicode }}</td><td class="muted">{{ (r[1] if r|length > 1 else '') | provider_name }}</td><td>{{ (r[2] if r|length > 2 else '') | provider_name }}</td></tr>{% endfor %}</tbody>
+            </table>
+            {% endcall %}
+
+            {% call panel(4, "Went live today", n(summary.went_live or 0) ~ " domains left a parking page for a real host", url_for('went_live'), "Every domain that went live") %}
+            <table class="dl-table">
+              <thead><tr><th>Domain</th><th>Was parked at</th><th>Now on</th></tr></thead>
+              <tbody>{% for r in s.went_live %}<tr><td class="mono"><span class="dot dot-live"></span>{{ r[0] | to_unicode }}</td><td class="muted">{{ (r[1] if r|length > 1 else '') | provider_name }}</td><td>{{ (r[2] if r|length > 2 else '') | provider_name }}</td></tr>{% endfor %}</tbody>
+            </table>
+            {% endcall %}
+
+          </div>
+          <div class="slider-bar">
+            <div class="slider-tabs" role="tablist" aria-label="Choose a list">
+              <button type="button" role="tab" aria-selected="true" data-go="0">Providers</button>
+              <button type="button" role="tab" aria-selected="false" data-go="1">New today</button>
+              <button type="button" role="tab" aria-selected="false" data-go="2">Deleted</button>
+              <button type="button" role="tab" aria-selected="false" data-go="3">Moved</button>
+              <button type="button" role="tab" aria-selected="false" data-go="4">Went live</button>
+            </div>
+            <div class="slider-arrows"><button type="button" data-step="-1" aria-label="Previous"></button><button type="button" data-step="1" aria-label="Next"></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="b-stats" aria-label="Today">
+      <div class="wrap b-stats-grid">
+        <div><strong>{{ (summary.domains / 1000000) | round(1) }}M</strong><span>registered domains</span></div>
+        <div><strong>{{ n(summary.new) }}</strong><span>registered today</span></div>
+        <div><strong>{{ n(summary.deleted) }}</strong><span>deleted today</span></div>
+        <div><strong>{{ n(summary.tlds) }}</strong><span>generic TLDs</span></div>
+      </div>
+    </section>
+
+    <section class="b-section">
+      <div class="wrap">
+        <h2>Everything in the zone files, every day.</h2>
+        <p class="b-sub">One list per TLD and per change, as plain text with one domain per line. Open any of them in the browser or <span class="b-mark" style="--c: #a78bfa">download it without an account</span>.</p>
+        <div class="b-cards">
+          {% set top3 = h.top_tlds[:3] %}
+          <a class="b-card" href="#tlds">
+            <div class="b-ui" aria-hidden="true">
+              {% for t in top3 %}<div class="b-row"><span></span><span class="b-mono">.{{ t.tld | to_unicode }}</span><span class="b-muted">{{ n(t.domains) }}</span></div>{% endfor %}
+            </div>
+            <h3>Domains per TLD</h3>
+            <p>How many domains each of the {{ n(summary.tlds) }} TLDs has today, {{ n(summary.domains) }} in all, with the day's new and deleted counts.</p>
+          </a>
+          <a class="b-card" href="/tld/com/new">
+            <div class="b-ui" aria-hidden="true">
+              {% for r in s.new[:2] %}<div class="b-row"><span class="dot"></span><span class="b-mono">{{ r[0] | to_unicode }}</span><span class="b-muted">today</span></div>{% endfor %}
+              <div class="b-row"><span></span><span class="b-muted">+{{ n(summary.new) }} more</span><span></span></div>
+            </div>
+            <h3>Newly registered</h3>
+            <p>Domains that appeared in today's zone files, with the parked ones in a separate list.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('dropped') }}">
+            <div class="b-ui" aria-hidden="true">
+              {% for r in s.deleted[:2] %}<div class="b-row"><span></span><span class="b-mono b-strike">{{ r[0] | to_unicode }}</span><span class="b-muted">deleted</span></div>{% endfor %}
+            </div>
+            <h3>Deleted today</h3>
+            <p>Domains that left the zone: expired, on hold or without nameservers. Most stay registered for a few more weeks.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('pending_drop') }}">
+            <div class="b-ui" aria-hidden="true">
+              {% if h.pending %}
+              <div class="b-row"><span class="dot"></span><strong>Drops {{ h.pending[0] }}</strong><span class="count">{{ n(h.pending[1]) }}</span></div>
+              {% endif %}
+              <div class="b-row b-indent"><span></span><span class="b-muted">left the zone 35 days ago, never came back</span><span></span></div>
+            </div>
+            <h3>Pending drop</h3>
+            <p>Domains expected to become available to register on a given day, for drop-catching.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('trending') }}">
+            <div class="b-ui" aria-hidden="true">
+              <div class="b-chips">{% for k, c in (h.keywords.items() | sort(attribute=1, reverse=True))[:5] %}<span class="b-chip {{ 'on' if loop.index <= 2 }}">{{ k }} · {{ n(c) }}</span>{% endfor %}</div>
+            </div>
+            <h3>Trending keywords</h3>
+            <p>New domains that contain ai, crypto, gpt and other tracked words, counted every day.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('threats') }}">
+            <div class="b-ui" aria-hidden="true">
+              <div class="b-notice"><span>{{ n(h.threats.total or 0) }} new domains flagged</span><span class="btn">7 days</span></div>
+              {% for r in h.threat_samples[:1] %}<div class="b-muted b-mono">{{ r[0] }} · CERT Polska</div>{% endfor %}
+            </div>
+            <h3>Threat matches</h3>
+            <p>Domains registered this week that already appear in phishing and malware feeds.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('pattern_availability') }}">
+            <div class="b-ui" aria-hidden="true">
+              <div class="b-row"><span></span><span>3 letters, deleted today</span><span class="b-muted">{{ n(h.patterns.get('3-letters', 0)) }}</span></div>
+              <div class="b-row"><span></span><span>4 letters, deleted today</span><span class="b-muted">{{ n(h.patterns.get('4-letters', 0)) }}</span></div>
+            </div>
+            <h3>Short domains</h3>
+            <p>Deleted one-, two-, three- and four-character names, and which short names are still free in each TLD.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('went_live') }}">
+            <div class="b-ui" aria-hidden="true">
+              {% for r in s.went_live[:1] %}
+              <div class="b-search b-mono">{{ r[0] | to_unicode }}</div>
+              <div class="b-sig"><svg class="icon" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>{{ (r[1] if r|length > 1 else '') | provider_name }} → {{ (r[2] if r|length > 2 else '') | provider_name }}</div>
+              {% endfor %}
+            </div>
+            <h3>Went live</h3>
+            <p>Domains that left a parking page for a real host today: someone just started using them.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('providers_page') }}">
+            <div class="b-ui" aria-hidden="true">
+              {% for p in h.providers[:2] %}<div class="b-row"><span></span><span>{{ p.label | provider_name }}</span><span class="b-muted">{{ "%.1f" | format(p.share) }}%</span></div>{% endfor %}
+            </div>
+            <h3>DNS providers</h3>
+            <p>Who runs the nameservers of every domain, who gained and lost domains today, and DNSSEC adoption.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('moves') }}">
+            <div class="b-ui" aria-hidden="true">
+              {% for f in h.flows[:2] %}<div class="b-row"><span></span><span>{{ f.from | provider_name }} → {{ f.to | provider_name }}</span><span class="b-muted">{{ n(f.count) }}</span></div>{% endfor %}
+            </div>
+            <h3>Provider moves</h3>
+            <p>Every domain whose nameservers changed since yesterday, with where it came from and where it went.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('api_index') }}" target="_blank" rel="noopener">
+            <div class="b-ui" aria-hidden="true">
+              <div class="b-search b-mono">curl /api/v1/tld/com/new</div>
+              <div class="b-sig"><svg class="icon" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>gzip · no key · 60 requests/min</div>
+            </div>
+            <h3>An API for scripts</h3>
+            <p>Every list as a direct download, plus JSON and CSV stats per TLD, described by an OpenAPI spec.</p>
+          </a>
+          <a class="b-card" href="{{ url_for('providers_page') }}">
+            <div class="b-ui" aria-hidden="true">
+              <div class="b-row"><span></span><span>Signed with DNSSEC</span><span class="b-muted">{{ n(summary.dnssec or 0) }}</span></div>
+              <div class="b-row"><span></span><span>Share of all domains</span><span class="b-muted">{{ "%.1f" | format((summary.dnssec or 0) / (summary.domains or 1) * 100) }}%</span></div>
+            </div>
+            <h3>DNSSEC</h3>
+            <p>How many domains carry a DS record, overall, per TLD and per DNS provider.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {% set tmax = h.top_tlds[0].domains if h.top_tlds else 1 %}
+    {% set nmax = h.top_new[0].new if h.top_new else 1 %}
+    {% set pmax = h.providers[0].share if h.providers else 1 %}
+    {% set fmax = h.flows[0].count if h.flows else 1 %}
+    <section class="b-section" style="padding-top: 0">
+      <div class="wrap b-split b-bench">
+        <div class="b-bench-text">
+          <p class="b-big" aria-hidden="true"><span data-big>{{ h.com_share }}</span><span data-suffix>%</span></p>
+          <div class="b-say" data-say>
+            <h2><span class="b-mark">.com</span> holds {{ h.com_share }}% of all gTLD domains.</h2>
+            <p class="b-sub" style="margin: 0">{{ n(h.top_tlds[0].domains if h.top_tlds else 0) }} of the {{ n(summary.domains) }} domains in generic TLDs end in .com.</p>
+          </div>
+        </div>
+        <div class="bars" style="grid-template-columns: 1fr">
+          <figure data-big="{{ h.com_share }}" data-suffix="%">
+            <template><h2><span class="b-mark">.com</span> holds {{ h.com_share }}% of all gTLD domains.</h2><p class="b-sub" style="margin: 0">{{ n(h.top_tlds[0].domains if h.top_tlds else 0) }} of the {{ n(summary.domains) }} domains in generic TLDs end in .com.</p></template>
+            <figcaption>Biggest TLDs <span>registered domains</span></figcaption>
+            <ul>
+              {% for t in h.top_tlds %}<li class="{{ 'us' if loop.first }}" style="--v: {{ [t.domains / tmax * 100, 0.6] | max }}%"><span class="app">.{{ t.tld | to_unicode }}</span><span class="bar"></span><b>{{ n(t.domains) }}</b></li>{% endfor %}
+            </ul>
+          </figure>
+          <figure data-big="{{ (summary.new / 1000) | round | int }}" data-suffix="K">
+            <template><h2><span class="b-mark" style="--c: #34d399">{{ n(summary.new) }} domains</span> registered today.</h2><p class="b-sub" style="margin: 0">New in today's zone files, led by .{{ h.top_new[0].tld if h.top_new else 'com' }} with {{ n(h.top_new[0].new if h.top_new else 0) }}.</p></template>
+            <figcaption>New today <span>by TLD</span></figcaption>
+            <ul>
+              {% for t in h.top_new %}<li class="{{ 'us' if loop.first }}" style="--v: {{ [t.new / nmax * 100, 0.6] | max }}%"><span class="app">.{{ t.tld | to_unicode }}</span><span class="bar"></span><b>{{ n(t.new) }}</b></li>{% endfor %}
+            </ul>
+          </figure>
+          <figure data-big="{{ h.top_provider_share }}" data-suffix="%">
+            <template><h2><span class="b-mark" style="--c: #a78bfa">{{ (h.providers[0].label | provider_name) if h.providers else '' }}</span> runs the DNS of {{ h.top_provider_share }}% of all domains.</h2><p class="b-sub" style="margin: 0">Counted from every domain's nameservers, across {{ n(h.provider_count) }} providers.</p></template>
+            <figcaption>Biggest DNS providers <span>share of all domains</span></figcaption>
+            <ul>
+              {% for p in h.providers[:6] %}<li class="{{ 'us' if loop.first }}" style="--v: {{ [p.share / pmax * 100, 0.6] | max }}%"><span class="app">{{ p.label | provider_name }}</span><span class="bar"></span><b>{{ "%.1f" | format(p.share) }}%</b></li>{% endfor %}
+            </ul>
+          </figure>
+          <figure data-big="{{ ((summary.moved or 0) / 1000) | round | int }}" data-suffix="K">
+            <template><h2><span class="b-mark" style="--c: #f97316">{{ n(summary.moved or 0) }} domains</span> moved to another provider.</h2><p class="b-sub" style="margin: 0">Nameservers that changed since yesterday. The biggest groups:</p></template>
+            <figcaption>Moves between providers <span>today</span></figcaption>
+            <ul>
+              {% for f in h.flows[:5] %}<li class="{{ 'us' if loop.first }}" style="--v: {{ [f.count / fmax * 100, 0.6] | max }}%"><span class="app">{{ f.from | provider_name }} → {{ f.to | provider_name }}</span><span class="bar"></span><b>{{ n(f.count) }}</b></li>{% endfor %}
+            </ul>
+          </figure>
+          <p class="fine">Snapshot of {{ summary.date }}, from ICANN CZDS zone files. <a href="{{ url_for('api_index') }}" target="_blank" rel="noopener">Raw numbers</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="b-section dl-tlds" id="tlds"
+      x-data="{
+        items: [], search: '', sort: 'domains', all: false, max: 1,
+        sorts: { domains: 'Biggest', new: 'Most new today', deleted: 'Most deleted today', net: 'Growing today', tld: 'A–Z' },
+        init() {
+          this.items = JSON.parse(document.getElementById('tlds-data').textContent).map(t => ({ ...t, net: (t.new || 0) - (t.deleted || 0) }));
+          this.max = Math.max(...this.items.map(t => t.domains || 0), 1);
+        },
+        rows() {
+          const q = this.search.trim().toLowerCase().replace(/^\./, '');
+          const r = this.items.filter(t => t.tld.includes(q)).sort((a, b) =>
+            this.sort === 'tld' ? a.tld.localeCompare(b.tld) : (b[this.sort] || 0) - (a[this.sort] || 0));
+          return (this.all || q) ? r : r.slice(0, 12);
+        },
+        meter(t) { return t.domains ? Math.max(2, Math.sqrt(t.domains / this.max) * 100) : 0; },
+        fmt(v) { return Number(v || 0).toLocaleString('en'); }
+      }">
+      <div class="wrap">
+        <h2>Every TLD, one list each.</h2>
+        <p class="b-sub">All {{ n(summary.tlds) }} generic TLDs with today's numbers. Open one to browse or download its new and deleted domains.</p>
+
+        <div class="dl-tools">
+          <label class="b-search dl-find">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m13.5 13.5-3.3-3.3" /></svg>
+            <input type="search" x-model="search" placeholder="Find a TLD: shop, app, xyz…" aria-label="Find a TLD">
+          </label>
+          <div class="b-chips dl-sorts" role="group" aria-label="Sort">
+            <template x-for="(label, key) in sorts" :key="key">
+              <button type="button" class="b-chip" :class="sort === key && 'on'" @click="sort = key" x-text="label"></button>
+            </template>
+          </div>
+        </div>
+
+        <div class="table-wrap dl-tlds-table">
+          <table>
+            <thead>
+              <tr>
+                <th>TLD</th>
+                <th>Registered domains</th>
+                <th class="r">New today</th>
+                <th class="r">Deleted today</th>
+                <th class="r">Net</th>
+                <th class="r"><span class="sr-only">Lists</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="t in rows()" :key="t.tld">
+                <tr>
+                  <td><a class="dl-tld" :href="'/tld/' + t.tld + '/new'" x-text="'.' + t.tld"></a></td>
+                  <td><span class="meter"><span :style="'--pct:' + meter(t) + '%'"></span></span><span class="mono" x-text="fmt(t.domains)"></span></td>
+                  <td class="r mono muted" x-text="'+' + fmt(t.new)"></td>
+                  <td class="r mono muted" x-text="'−' + fmt(t.deleted)"></td>
+                  <td class="r mono" :class="t.net > 0 ? 'up' : (t.net < 0 ? 'down' : 'muted')" x-text="(t.net > 0 ? '+' : (t.net < 0 ? '−' : '')) + fmt(Math.abs(t.net))"></td>
+                  <td class="r"><span class="dl-links"><a :href="'/tld/' + t.tld + '/new'">New</a><a :href="'/tld/' + t.tld + '/deleted'">Deleted</a></span></td>
+                </tr>
+              </template>
+              <tr x-show="search.trim() && !rows().length"><td colspan="6" class="muted">No TLD matches “<span x-text="search"></span>”. Country-code TLDs such as .uk or .de are not in ICANN CZDS.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dl-more" x-show="!search.trim()">
+          <span class="muted" x-text="all ? 'All ' + items.length + ' TLDs' : 'Top 12 of ' + items.length"></span>
+          <button type="button" class="btn" @click="all = !all" x-text="all ? 'Show fewer' : 'Show all ' + items.length + ' TLDs'"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="b-section b-faq" style="padding-top: 0">
+      <div class="wrap b-split b-faq-grid">
+        <div class="b-faq-text">
+          <h2>Questions</h2>
+          <p class="b-sub" style="margin: 0">More in the <a href="{{ url_for('api_index') }}" target="_blank" rel="noopener">API description</a> and <a href="{{ site_url }}/llms.txt" target="_blank" rel="noopener">llms.txt</a>.</p>
+        </div>
+        <div class="faq">
+          {% for q, a in [
+            ("Where does the data come from?", "From the official zone files of every generic TLD (.com, .net, .org, .xyz and 1,000+ more), published daily by the registries through ICANN's Centralized Zone Data Service (CZDS). A zone file lists every domain that has nameservers, with those nameservers."),
+            ("How often is it updated?", "Every zone is processed within about an hour of its registry publishing it in CZDS, once a day per zone. Most zones arrive between 00:00 and 10:00 UTC; .com usually around 06:00 UTC."),
+            ("Is it free? Do I need an account or API key?", "Everything is free and needs no account. Files download directly from the API (for example /api/v1/tld/com/new for today's new .com domains); the API allows 60 requests per minute per IP."),
+            ("What is the difference between deleted and pending drop domains?", "A deleted domain left the zone file today: it expired, was put on hold, or lost its nameservers, and it usually stays registered for 30 to 35 more days. Pending drop lists the domains that left the zone about 35 days ago and never came back, so they are expected to become available to register now."),
+            ("Why are .uk, .de and other country-code TLDs missing?", "ICANN CZDS only covers generic TLDs. Country-code registries don't publish their zone files there, and most don't publish them at all."),
+            ("Can AI agents and scripts use this site?", "Yes. /llms.txt summarizes the site for language models, /api/v1/openapi.json describes the API, and every list is plain gzip text with one domain per line."),
+          ] %}
+          <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <section class="closing">
+    <div class="wrap closing-grid">
+      <h2 class="closing-title">Know your market<em>before your competitors do.</em></h2>
+      <div>
+        <p>Every new domain, every drop and every move between DNS providers, the day it shows up in the zone files. Free, no account.</p>
+        <div class="closing-actions">
+          <a href="{{ url_for('providers_page') }}" class="closing-btn">DNS provider market share <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="{{ url_for('api_index') }}" class="closing-btn ghost" target="_blank" rel="noopener">Use the API</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="foot-about">
+        <a class="brand" href="/"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0284c7"/><path d="M9.5 10.5h13l-13 11h13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ site_name }}</span></a>
+        <p>Free daily lists of registered, new and deleted domains for every generic TLD, from ICANN zone files.</p>
+        <div class="themes" role="radiogroup" aria-label="Theme">
+          <button type="button" role="radio" data-value="system" aria-label="Match the system" title="Match the system"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1" /><path d="M6 14h4M8 11v3" /></svg></button>
+          <button type="button" role="radio" data-value="light" aria-label="Light" title="Light"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></svg></button>
+          <button type="button" role="radio" data-value="dark" aria-label="Dark" title="Dark"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" /></svg></button>
+        </div>
+      </div>
+      <nav aria-label="Lists">
+        <h2>Lists</h2>
+        <a href="#tlds">All TLDs</a>
+        <a href="{{ url_for('dropped') }}">Dropped domains</a>
+        <a href="{{ url_for('pending_drop') }}">Pending drop</a>
+        <a href="{{ url_for('went_live') }}">Went live</a>
+      </nav>
+      <nav aria-label="Research">
+        <h2>Research</h2>
+        <a href="{{ url_for('trending') }}">Trending keywords</a>
+        <a href="{{ url_for('threats') }}">Threat matches</a>
+        <a href="{{ url_for('pattern_availability') }}">Short domains</a>
+      </nav>
+      <nav aria-label="Providers">
+        <h2>Providers</h2>
+        <a href="{{ url_for('providers_page') }}">Market share</a>
+        <a href="{{ url_for('moves') }}">Provider moves</a>
+      </nav>
+      <nav aria-label="Developers">
+        <h2>Developers</h2>
+        <a href="{{ url_for('api_index') }}" target="_blank" rel="noopener">API</a>
+        <a href="{{ site_url }}/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI spec</a>
+        <a href="{{ site_url }}/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        <a href="https://github.com/stefanpejcic/domain-lists">Source code</a>
+      </nav>
+    </div>
+    <div class="wrap foot-bottom">
+      <span>Data from ICANN CZDS zone files</span>
+      <span>Updated {{ summary.last_updated }}</span>
+    </div>
+  </footer>
+</body>
+</html>

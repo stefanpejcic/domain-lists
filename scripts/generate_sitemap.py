@@ -101,10 +101,8 @@ def main():
     for data in iter_tlds():
         tld = data["tld"]
         lastmod = (data.get("last_updated") or "")[:10] or None
-        add(f"/tld/{tld}/all", lastmod, "daily", "0.6")
-        # separate pages ("newly registered .xyz domains"), worth indexing where there is something to show
-        if data.get("new"):
-            add(f"/tld/{tld}/new", lastmod, "daily", "0.5")
+        # the TLD's main page is its new-domains list (the full zone isn't shared; /tld/<tld>/all redirects here)
+        add(f"/tld/{tld}/new", lastmod, "daily", "0.6")
         if data.get("deleted"):
             add(f"/tld/{tld}/deleted", lastmod, "daily", "0.4")
         tld_count += 1

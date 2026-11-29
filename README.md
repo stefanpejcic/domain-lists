@@ -51,7 +51,10 @@ meant for scripts: no token dance, just a 60 requests/minute per-IP limit.
 - `GET /api/v1/tlds` (or `?format=csv`) — stats for every TLD
 - `GET /api/v1/tld/<tld>` — stats for one TLD
 - `GET /api/v1/tld/<tld>/<kind>` — direct `.txt.gz` download (`kind` is
-  `domains`, `new`, or `deleted`; `tld=all` combines every TLD)
+  `new`, `deleted`, `new_active`, `moved` or `went_live`; `tld=all` combines
+  every TLD). Full zone lists (`domains`, every registered domain) are not
+  shared, because the ICANN CZDS terms don't allow passing zone files on;
+  they are only used for the counts.
 
 ### When zones are processed
 

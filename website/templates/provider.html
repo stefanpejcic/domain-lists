@@ -98,7 +98,7 @@ Last update: <span class="font-medium text-gray-900">{{ data.last_updated }}</sp
                 <tbody class="divide-y">
                     {% for tld, count in info.by_tld.items() %}
                     <tr class="hover:bg-gray-50">
-                        <td class="px-5 py-3"><a href="/tld/{{ tld }}/all" class="font-medium text-sky-600 hover:text-sky-800">.{{ tld | to_unicode }}</a></td>
+                        <td class="px-5 py-3"><a href="/tld/{{ tld }}/new" class="font-medium text-sky-600 hover:text-sky-800">.{{ tld | to_unicode }}</a></td>
                         <td class="px-5 py-3 text-right font-medium">{{ "{:,}".format(count) }}</td>
                     </tr>
                     {% endfor %}
