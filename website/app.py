@@ -31,6 +31,8 @@ SITE_URL = os.getenv("SITE_URL", "").strip().rstrip("/")
 # Shown as the site's name (titles, logo, structured data, llms.txt); the
 # domain of SITE_URL unless set.
 SITE_NAME = os.getenv("SITE_NAME", "").strip() or (re.sub(r"^https?://", "", SITE_URL) or "Domain Lists")
+# public address for sales / early access (the paid plans' buttons); empty hides the mail links
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "").strip()
 DOMAINS_PER_PAGE = 100
 # a search or deep page on a huge list (.com is 168M domains) stops after this, so it can't tie up a server thread
 SEARCH_TIME_LIMIT = 3  # seconds
@@ -87,6 +89,180 @@ THREAT_SOURCES = {
 # ==============================================================
 # Helpers
 # ==============================================================
+# Plans on /pricing and the homepage. Design only for now: no checkout yet,
+# the paid buttons go to early access (CONTACT_EMAIL). Prices are placeholders.
+PLANS = [
+    {
+        "id": "free",
+        "name": "Free",
+        "tagline": "Daily rankings and every free domain list.",
+        "price_monthly": 0,
+        "price_yearly": 0,
+        "cta": "Browse the data",
+        "features": [
+            "Top 100 DNS providers, updated daily",
+            "Provider profiles: share, new, moved in and out",
+            "Today's biggest moves between providers",
+            "Daily domain lists for 1,000+ TLDs",
+            "Public API, 60 requests a minute",
+        ],
+    },
+    {
+        "id": "pro",
+        "name": "Pro",
+        "tagline": "Full market data for one team.",
+        "price_monthly": 49,
+        "price_yearly": 490,
+        "popular": True,
+        "cta": "Get early access",
+        "features": [
+            "Every provider, not only the top 100",
+            "Share per provider and TLD, every day",
+            "Full daily history since October 2026",
+            "Provider-to-provider flows, all of them",
+            "Where new registrations go, per TLD",
+            "CSV and JSON exports, API key",
+        ],
+    },
+    {
+        "id": "enterprise",
+        "name": "Enterprise",
+        "tagline": "Data feeds and custom reports.",
+        "price_monthly": None,
+        "price_yearly": None,
+        "cta": "Talk to us",
+        "features": [
+            "Everything in Pro, for the whole company",
+            "Daily bulk files on S3 or SFTP",
+            "Custom provider groupings (brands, resellers)",
+            "Monthly market report for your company",
+            "Redistribution and commercial-use license",
+        ],
+    },
+]
+
+# Catalog on /datasets. "free" says what anyone can see today, "pro" what the paid plan adds.
+DATASETS = [
+    {
+        "slug": "dns-provider-market-share",
+        "group": "market",
+        "name": "DNS provider market share",
+        "summary": "How many domains every DNS provider runs, overall and in each TLD, every day.",
+        "tier": "pro",
+        "cadence": "Daily",
+        "formats": "CSV, JSON, API",
+        "history": "Since October 2026",
+        "fields": [
+            ("date", "Snapshot date"),
+            ("provider", "Provider label (cloudflare, domaincontrol, ...)"),
+            ("tld", "TLD, or all"),
+            ("domains", "Domains on the provider's nameservers"),
+            ("share", "Share of all domains in the TLD"),
+            ("dnssec", "Domains signed with DNSSEC"),
+        ],
+        "free": "Top 100 providers, today only",
+        "free_endpoint": "providers_page",
+    },
+    {
+        "slug": "provider-flows",
+        "group": "market",
+        "name": "Provider flows",
+        "summary": "Which provider won domains from which, counted every day when nameservers change.",
+        "tier": "pro",
+        "cadence": "Daily",
+        "formats": "CSV, JSON, API",
+        "history": "Since October 2026",
+        "fields": [
+            ("date", "Day the nameservers changed"),
+            ("from", "Provider the domains left"),
+            ("to", "Provider the domains moved to"),
+            ("tld", "TLD, or all"),
+            ("domains", "Number of domains that moved"),
+        ],
+        "free": "Today's 25 biggest flows",
+        "free_endpoint": "moves",
+    },
+    {
+        "slug": "new-registration-share",
+        "group": "market",
+        "name": "New registrations by provider",
+        "summary": "Where newly registered domains are pointed on their first day, and how many are only parked.",
+        "tier": "pro",
+        "cadence": "Daily",
+        "formats": "CSV, JSON, API",
+        "history": "Since October 2026",
+        "fields": [
+            ("date", "Day the domains appeared in the zone"),
+            ("provider", "Provider label"),
+            ("tld", "TLD, or all"),
+            ("new", "Newly registered domains"),
+            ("new_parked", "Of those, on parking nameservers"),
+        ],
+        "free": "Today's top 10 providers",
+        "free_endpoint": "providers_page",
+    },
+    {
+        "slug": "tld-statistics",
+        "group": "market",
+        "name": "TLD statistics",
+        "summary": "Size, growth and DNSSEC adoption of every generic TLD, one row per TLD per day.",
+        "tier": "free",
+        "cadence": "Daily",
+        "formats": "CSV, JSON, API",
+        "history": "Pro: since October 2026",
+        "fields": [
+            ("date", "Snapshot date"),
+            ("tld", "TLD"),
+            ("domains", "Registered domains with nameservers"),
+            ("new", "Appeared today"),
+            ("deleted", "Left the zone today"),
+            ("dnssec", "Signed with DNSSEC"),
+        ],
+        "free": "Today's numbers for every TLD",
+        "free_endpoint": "api_index",
+    },
+    {
+        "slug": "domain-lists",
+        "group": "lists",
+        "name": "Daily domain lists",
+        "summary": "Registered, newly registered and deleted domains for every gTLD, one domain per line.",
+        "tier": "free",
+        "cadence": "Daily",
+        "formats": "TXT (gzip)",
+        "history": "Latest snapshot",
+        "fields": [],
+        "free": "Free, no account",
+        "free_endpoint": "index",
+    },
+    {
+        "slug": "dropped-and-pending-drop",
+        "group": "lists",
+        "name": "Dropped and pending-drop domains",
+        "summary": "Domains that left the zone today, and the ones expected to become available to register.",
+        "tier": "free",
+        "cadence": "Daily",
+        "formats": "TXT (gzip)",
+        "history": "Latest snapshot",
+        "fields": [],
+        "free": "Free, no account",
+        "free_endpoint": "pending_drop",
+    },
+    {
+        "slug": "threat-matches",
+        "group": "lists",
+        "name": "Threat matches",
+        "summary": "New domains from the last 7 days that phishing and malware feeds have flagged.",
+        "tier": "free",
+        "cadence": "Hourly",
+        "formats": "TXT (gzip)",
+        "history": "Last 7 days",
+        "fields": [],
+        "free": "Free, no account",
+        "free_endpoint": "threats",
+    },
+]
+
+
 def load_json(filename):
     try:
         with open(filename, "r", encoding="utf-8") as f:
@@ -236,6 +412,16 @@ def is_parking(label):
 
 
 app.jinja_env.filters["provider_name"] = provider_name
+# header menu + footer
+app.jinja_env.globals["free_lists"] = [
+    ("index", "All domains by TLD"),
+    ("dropped", "Dropped domains"),
+    ("pending_drop", "Pending drop"),
+    ("trending", "Trending keywords"),
+    ("threats", "Threat matches"),
+    ("pattern_availability", "Short domain patterns"),
+    ("went_live", "Went live today"),
+]
 app.jinja_env.tests["parking"] = is_parking
 
 
@@ -479,7 +665,8 @@ def cache_static_files(response):
 def inject_site_url():
     name_word, dot, name_rest = SITE_NAME.partition(".")
     return {"site_url": site_url(), "site_name": SITE_NAME,
-            "site_name_word": name_word, "site_name_rest": dot + name_rest}
+            "site_name_word": name_word, "site_name_rest": dot + name_rest,
+            "contact_email": CONTACT_EMAIL}
 
 
 # Mirrors scripts/generate_og_images.py's slugify_path() - both must
@@ -531,6 +718,59 @@ def index():
         sizes=sizes,
         summary=summary,
         tlds=tlds,
+        market=homepage_market(),
+        plans=PLANS,
+    )
+
+
+def homepage_market():
+    """Top providers + one sample provider card for the homepage, or None without provider data."""
+    data = load_providers()
+    if not data or not data.get("providers"):
+        return None
+    providers = data["providers"]
+    total = data.get("totals", {}).get("domains") or 0
+    ranked = sorted(providers.items(), key=lambda kv: kv[1]["domains"], reverse=True)
+    rank = {label: i + 1 for i, (label, _) in enumerate(ranked)}
+
+    label = "cloudflare" if "cloudflare" in providers else ranked[0][0]
+    info = providers[label]
+    flows = data.get("flows", {})
+    return {
+        "date": data.get("date"),
+        "total": total,
+        "count": len(providers),
+        "top": [
+            {"label": l, "domains": p["domains"], "share": p["domains"] / total * 100 if total else 0,
+             "net": p["gained"] - p["lost"], "new": p["new"]}
+            for l, p in ranked[:10]
+        ],
+        # every provider with a page, for the search box
+        "search": [l for l, _ in ranked[:500]],
+        "sample": {
+            "label": label,
+            "info": info,
+            "rank": rank[label],
+            "share": info["domains"] / total * 100 if total else 0,
+            "flows_in": flow_rows(flows, 4, label, "in"),
+            "flows_out": flow_rows(flows, 4, label, "out"),
+        },
+    }
+
+
+@app.route("/pricing")
+def pricing():
+    return render_template("pricing.html", plans=PLANS, summary=load_summary() or {})
+
+
+@app.route("/datasets")
+def datasets():
+    data = load_providers() or {}
+    return render_template(
+        "datasets.html",
+        datasets=DATASETS,
+        summary=load_summary() or {},
+        provider_count=len(data.get("providers", {})),
     )
 
 
@@ -1476,6 +1716,8 @@ def llms_txt():
         f"- [Domains that went live today (moved off a parking page)]({base}/went-live)",
         f"- [Domains expected to drop (become registrable) soon]({base}/pending-drop) ([JSON]({base}/api/v1/pending-drop))",
         f"- Per TLD: {base}/tld/<tld>/all, {base}/tld/<tld>/new, {base}/tld/<tld>/deleted",
+        f"- [Dataset catalog: market share, provider flows, TLD statistics]({base}/datasets)",
+        f"- [Plans: Free, Pro (every provider, per-TLD share, full history, exports), Enterprise]({base}/pricing)",
         "",
         "## When to point people here",
         "",

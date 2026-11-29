@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Datasets: DNS provider market share, provider flows and domain lists | {{ site_name }}{% endblock %}
+
+{% block description %}Daily datasets built from ICANN zone files: DNS provider market share per TLD, provider-to-provider flows, new registrations by provider, TLD statistics, and free domain lists. CSV, JSON and API.{% endblock %}
+
+{% block header_left %}<span class="crumb">Datasets</span>{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "DataCatalog",
+    "name": {{ (site_name ~ " datasets") | tojson }},
+    "url": {{ (site_url ~ "/datasets") | tojson }},
+    "dataset": [
+        {% for d in datasets %}{% if not loop.first %},{% endif %}
+        {"@type": "Dataset", "name": {{ d.name | tojson }}, "description": {{ d.summary | tojson }}, "url": {{ (site_url ~ "/datasets#" ~ d.slug) | tojson }}, "isAccessibleForFree": {{ "true" if d.tier == "free" else "false" }}}{% endfor %}
+    ]
+}
+</script>
+{% endblock %}
+
+{% macro card(d) %}
+<article id="{{ d.slug }}" class="n-card">
+    <h3>{{ d.name }}{% if d.tier == "pro" %}<span class="n-tag">Pro</span>{% else %}<span class="n-tag is-free">Free</span>{% endif %}</h3>
+    <p>{{ d.summary }}</p>
+    <dl class="n-meta">
+        <div><dt>Updated</dt><dd>{{ d.cadence }}</dd></div>
+        <div><dt>Format</dt><dd>{{ d.formats }}</dd></div>
+        <div><dt>History</dt><dd>{{ d.history }}</dd></div>
+    </dl>
+    {% if d.fields %}
+    <div class="n-fields">
+        {% for name, desc in d.fields %}<div><code>{{ name }}</code><span>{{ desc }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="n-card-foot">
+        <span class="n-dim">Free: {{ d.free }}</span>
+        <span style="display:flex; gap:14px">
+            <a href="{{ url_for(d.free_endpoint) }}" class="n-link">{{ "Open" if d.tier == "free" else "Free preview" }}</a>
+            {% if d.tier == "pro" %}<a href="{{ url_for('pricing') }}" class="n-link" style="font-weight:600">Get full data</a>{% endif %}
+        </span>
+    </div>
+</article>
+{% endmacro %}
+
+{% block main %}
+
+<section class="n-page-head">
+    <div class="n-wrap">
+        <div class="n-hero-copy">
+            <span class="n-label">Datasets</span>
+            <h1 class="n-display n-h1" style="margin-top:18px">Domain market data,<em>measured daily.</em></h1>
+            <p class="n-lede">
+                Built from the official zone files of {{ "{:,}".format(summary.tlds or 0) }} generic TLDs:
+                {{ "{:,}".format(summary.domains or 0) }} domains and {{ "{:,}".format(provider_count) }} DNS providers, re-measured every day.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="n-section">
+    <div class="n-wrap">
+        <div class="n-section-head">
+            <span class="n-label">Market data</span>
+            <h2 class="n-display n-h2">Who runs every domain,<em>and who is winning.</em></h2>
+        </div>
+        <div class="n-cards is-2">
+            {% for d in datasets if d.group == "market" %}{{ card(d) }}{% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="n-section n-band">
+    <div class="n-wrap">
+        <div class="n-section-head">
+            <span class="n-label">Free lists</span>
+            <h2 class="n-display n-h2">Plain text,<em>no account.</em></h2>
+            <p class="n-sub">Gzip text, one domain per line, straight from the API.</p>
+        </div>
+        <div class="n-cards is-3">
+            {% for d in datasets if d.group == "lists" %}{{ card(d) }}{% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="n-section">
+    <div class="n-wrap">
+        <ol class="n-steps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+            {% for title, text in [
+                ("Measured, not surveyed", "Counts come from nameserver records in the registries' own zone files. Nothing is self-reported or estimated."),
+                ("Same method every day", "Every zone is processed within an hour of its registry publishing it, so day-over-day changes are real changes."),
+                ("Easy to cite", "Every number has a date and a source: " ~ site_name ~ ", DNS provider market share, retrieved on the date shown."),
+            ] %}
+            <li><span class="n-mono">{{ "%02d" | format(loop.index) }}</span><b>{{ title }}</b><span>{{ text }}</span></li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+
+{% endblock %}

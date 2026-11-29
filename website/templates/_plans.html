@@ -1,0 +1,40 @@
+{# Plan cards, used on /pricing and the homepage. Needs `plans`; reads Alpine `yearly` from the parent. #}
+{% macro plan_href(plan) -%}
+{% if plan.id == "free" %}{{ url_for('providers_page') }}
+{%- elif contact_email %}mailto:{{ contact_email }}?subject={{ ("Enterprise data" if plan.id == "enterprise" else "Pro early access") | urlencode }}
+{%- else %}{{ url_for('pricing') }}#early-access{% endif %}
+{%- endmacro %}
+
+<div class="n-plans">
+    {% for plan in plans %}
+    <div class="n-plan {{ 'is-pop' if plan.popular }}">
+        {% if plan.popular %}<span class="n-tag n-plan-badge">Most popular</span>{% endif %}
+        <h3>{{ plan.name }}</h3>
+        <p class="n-plan-tag">{{ plan.tagline }}</p>
+
+        <div class="n-price">
+            {% if plan.price_monthly is none %}
+            <b>Custom</b>
+            {% elif plan.price_monthly == 0 %}
+            <b>$0</b><span>forever</span>
+            {% else %}
+            <b x-text="yearly ? '${{ (plan.price_yearly / 12) | round(0) | int }}' : '${{ plan.price_monthly }}'">${{ plan.price_monthly }}</b><span>/ month</span>
+            {% endif %}
+        </div>
+        <p class="n-price-note">
+            {% if plan.price_yearly %}<span x-show="yearly" x-cloak>${{ plan.price_yearly }} billed yearly, 2 months free</span><span x-show="!yearly">Billed monthly, cancel anytime</span>{% elif plan.price_monthly is none %}Annual contract{% else %}No account needed{% endif %}
+        </p>
+
+        <a href="{{ plan_href(plan) }}" class="n-btn n-btn-block {{ '' if plan.popular else 'n-btn-ghost' }}">
+            {{ plan.cta }}
+            {% if plan.popular %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{% endif %}
+        </a>
+
+        <ul>
+            {% for f in plan.features %}
+            <li><svg class="n-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>{{ f }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</div>
