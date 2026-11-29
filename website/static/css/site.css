@@ -307,3 +307,30 @@ thead.bg-gray-50, thead.bg-gray-50 th { font-family: var(--mono); font-weight: 5
 .bg-red-50 { background-color: var(--down-bg) !important; }
 .bg-sky-600 { background-color: var(--ink) !important; color: var(--paper) !important; }
 td .text-xl.font-semibold { font-weight: 650; text-decoration: none; }
+
+/* Homepage v3: plain, left-aligned, data first */
+.h-hero { padding: 72px 0 56px; border-bottom: 1px solid var(--rule); }
+@media (min-width: 768px) { .h-hero { padding: 96px 0 64px; } }
+.h-hero h1 { max-width: 15ch; font-size: clamp(2.6rem, 6vw, 4.75rem); line-height: .95; letter-spacing: -.03em; }
+.h-hero-grid { display: grid; gap: 32px; margin-top: 28px; align-items: end; }
+@media (min-width: 900px) { .h-hero-grid { grid-template-columns: minmax(0, 1fr) auto; gap: 64px; } }
+.h-hero p { max-width: 600px; font-size: 17px; line-height: 28px; color: var(--ink-soft); }
+.h-hero .n-actions { justify-content: flex-start; margin-top: 28px; }
+.h-meta { font-size: 13.5px; color: var(--dim); text-align: left; line-height: 1.9; }
+@media (min-width: 900px) { .h-meta { text-align: right; } }
+.h-meta b { color: var(--ink); font-weight: 600; }
+.h-sec { padding: 72px 0; border-bottom: 1px solid var(--rule); }
+.h-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
+.h-sec-head h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.05; letter-spacing: -.02em; }
+.h-sec-head p { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
+.h-sec-head a { font-size: 14px; }
+.h-box { background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 14px; overflow: hidden; }
+.h-moves { display: grid; gap: 16px; }
+@media (min-width: 900px) { .h-moves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.h-move { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 22px; border-top: 1px solid var(--rule); font-size: 14.5px; }
+.h-move:first-child { border-top: 0; }
+.h-move span { color: var(--ink-soft); }
+.h-move b { color: var(--ink); font-weight: 600; }
+.h-move .n-mono { font-size: 13px; color: var(--ink); white-space: nowrap; }
+.n-plans.is-two { max-width: 860px; margin-inline: auto; }
+@media (min-width: 760px) { .n-plans.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

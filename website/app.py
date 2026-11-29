@@ -89,54 +89,37 @@ THREAT_SOURCES = {
 # ==============================================================
 # Helpers
 # ==============================================================
-# Plans on /pricing and the homepage. Design only for now: no checkout yet,
-# the paid buttons go to early access (CONTACT_EMAIL). Prices are placeholders.
+# Plans on /pricing and the homepage: free, or buy the full dataset once (no subscription).
+# Design only for now: no checkout yet, the buy button goes to early access (CONTACT_EMAIL).
+# The price is a placeholder.
 PLANS = [
     {
         "id": "free",
         "name": "Free",
-        "tagline": "Daily rankings and every free domain list.",
-        "price_monthly": 0,
-        "price_yearly": 0,
-        "cta": "Browse the data",
+        "price": 0,
+        "note": "No account",
+        "cta": "Open the ranking",
         "features": [
             "Top 100 DNS providers, updated daily",
-            "Provider profiles: share, new, moved in and out",
+            "Provider pages: share, new domains, moves",
             "Today's biggest moves between providers",
-            "Daily domain lists for 1,000+ TLDs",
+            "Daily domain lists for every gTLD",
             "Public API, 60 requests a minute",
         ],
     },
     {
-        "id": "pro",
-        "name": "Pro",
-        "tagline": "Full market data for one team.",
-        "price_monthly": 49,
-        "price_yearly": 490,
-        "popular": True,
-        "cta": "Get early access",
+        "id": "dataset",
+        "name": "Full dataset",
+        "price": 149,
+        "note": "One payment, no subscription",
+        "cta": "Buy the dataset",
         "features": [
             "Every provider, not only the top 100",
-            "Share per provider and TLD, every day",
-            "Full daily history since October 2026",
-            "Provider-to-provider flows, all of them",
-            "Where new registrations go, per TLD",
-            "CSV and JSON exports, API key",
-        ],
-    },
-    {
-        "id": "enterprise",
-        "name": "Enterprise",
-        "tagline": "Data feeds and custom reports.",
-        "price_monthly": None,
-        "price_yearly": None,
-        "cta": "Talk to us",
-        "features": [
-            "Everything in Pro, for the whole company",
-            "Daily bulk files on S3 or SFTP",
-            "Custom provider groupings (brands, resellers)",
-            "Monthly market report for your company",
-            "Redistribution and commercial-use license",
+            "Domains per provider in every TLD",
+            "Every daily snapshot since October 2026",
+            "All moves between providers, per day",
+            "New registrations per provider and TLD",
+            "CSV and JSON, yours to keep",
         ],
     },
 ]
@@ -209,7 +192,7 @@ DATASETS = [
         "tier": "free",
         "cadence": "Daily",
         "formats": "CSV, JSON, API",
-        "history": "Pro: since October 2026",
+        "history": "Full dataset: since October 2026",
         "fields": [
             ("date", "Snapshot date"),
             ("tld", "TLD"),
@@ -755,6 +738,7 @@ def homepage_market():
             "flows_in": flow_rows(flows, 4, label, "in"),
             "flows_out": flow_rows(flows, 4, label, "out"),
         },
+        "flows": flow_rows(flows, 8),
     }
 
 

@@ -75,10 +75,10 @@ Last update: <span class="font-medium text-gray-900">{{ data.last_updated }}</sp
             </div>
             <div class="n-locked-over">
                 <div>
-                    <span class="n-tag">Pro</span>
+                    <span class="n-tag">Full dataset</span>
                     <h3>{{ name }}'s share over time, in every TLD</h3>
                     <p>Daily history since October 2026, share in all {{ info.tlds }} TLDs, every provider it wins from and loses to, with CSV export.</p>
-                    <a href="{{ url_for('pricing') }}" class="n-btn" style="margin-top:16px">Unlock with Pro</a>
+                    <a href="{{ url_for('pricing') }}" class="n-btn" style="margin-top:16px">Get the full dataset</a>
                 </div>
             </div>
         </div>
@@ -127,7 +127,7 @@ Last update: <span class="font-medium text-gray-900">{{ data.last_updated }}</sp
                     {% endfor %}
                     {% if info.tlds > info.by_tld | length %}
                     <tr class="bg-gray-50">
-                        <td colspan="2" class="px-5 py-3 text-sm text-gray-600"><span class="badge-pro mr-2">Pro</span>{{ info.tlds - info.by_tld | length }} more TLDs, with share and daily history. <a href="{{ url_for('pricing') }}#plans" class="font-medium text-sky-600 hover:text-sky-800">See plans →</a></td>
+                        <td colspan="2" class="px-5 py-3 text-sm text-gray-600"><span class="badge-pro mr-2">Full dataset</span>{{ info.tlds - info.by_tld | length }} more TLDs, with share and daily history. <a href="{{ url_for('pricing') }}#plans" class="font-medium text-sky-600 hover:text-sky-800">See plans →</a></td>
                     </tr>
                     {% endif %}
                 </tbody>

@@ -23,7 +23,7 @@
 
 {% macro card(d) %}
 <article id="{{ d.slug }}" class="n-card">
-    <h3>{{ d.name }}{% if d.tier == "pro" %}<span class="n-tag">Pro</span>{% else %}<span class="n-tag is-free">Free</span>{% endif %}</h3>
+    <h3>{{ d.name }}{% if d.tier == "pro" %}<span class="n-tag">Full dataset</span>{% else %}<span class="n-tag is-free">Free</span>{% endif %}</h3>
     <p>{{ d.summary }}</p>
     <dl class="n-meta">
         <div><dt>Updated</dt><dd>{{ d.cadence }}</dd></div>

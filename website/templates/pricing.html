@@ -2,7 +2,7 @@
 
 {% block title %}Pricing: DNS provider market data | {{ site_name }}{% endblock %}
 
-{% block description %}Free daily DNS provider rankings and domain lists. Pro adds every provider, share per TLD, full daily history, provider-to-provider flows and CSV/JSON exports. Enterprise adds bulk data feeds and custom reports.{% endblock %}
+{% block description %}Free daily DNS provider rankings and domain lists, or the full dataset for a one-time payment: every provider, every TLD, all daily history, as CSV and JSON.{% endblock %}
 
 {% block header_left %}<span class="crumb">Pricing</span>{% endblock %}
 
@@ -12,69 +12,50 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type": "Question", "name": "What stays free?", "acceptedAnswer": {"@type": "Answer", "text": "The daily top 100 DNS providers, provider profiles, today's biggest moves between providers, every daily domain list and the public API stay free, with no account."}},
+    {"@type": "Question", "name": "What stays free?", "acceptedAnswer": {"@type": "Answer", "text": "The daily top 100 DNS providers, provider pages, today's biggest moves between providers, every daily domain list and the public API stay free, with no account."}},
     {"@type": "Question", "name": "Where does the market data come from?", "acceptedAnswer": {"@type": "Answer", "text": "From the official zone files of every generic TLD, published daily through ICANN CZDS. Each domain's nameservers show which provider runs its DNS; comparing daily snapshots shows the domains each provider wins and loses."}},
-    {"@type": "Question", "name": "Can I cancel anytime?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Monthly plans end at the end of the month you cancel in; yearly plans at the end of the year."}}
+    {"@type": "Question", "name": "Is it a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. You pay once and download the full dataset as of that day, with every daily snapshot before it."}}
   ]
 }
 </script>
 {% endblock %}
 
 {% set plan_rows = [
-    ("Provider rankings", "Top 100", "Every provider", "Every provider"),
-    ("Provider profiles", true, true, true),
-    ("Share per TLD", "Top 30 TLDs per provider", "Every TLD", "Every TLD"),
-    ("History", "Today", "Daily, since Oct 2026", "Daily, since Oct 2026"),
-    ("Provider-to-provider flows", "Top 25 today", "All, with history", "All, with history"),
-    ("New registrations by provider", "Top 10 today", "Every provider and TLD", "Every provider and TLD"),
-    ("CSV / JSON export", false, true, true),
-    ("API", "60 requests/min", "API key, 10,000 requests/day", "Unlimited"),
-    ("Bulk files (S3 / SFTP)", false, false, true),
-    ("Custom provider groups", false, false, true),
-    ("Commercial redistribution", false, false, true),
-    ("Daily domain lists", true, true, true),
-    ("Users", "-", "Up to 3", "Unlimited"),
+    ("Providers", "Top 100", "All of them"),
+    ("Domains per provider in each TLD", "Top 30 TLDs per provider", "Every TLD"),
+    ("History", "Today", "Every day since Oct 2026"),
+    ("Moves between providers", "Today's top 25", "All, every day"),
+    ("New registrations per provider", "Today's top 10", "Every provider and TLD"),
+    ("Format", "Web pages, public API", "CSV and JSON files"),
+    ("Daily domain lists", true, true),
+    ("Payment", "-", "Once, no subscription"),
 ] %}
 
 {% block main %}
 {% set chk %}<svg class="n-check" viewBox="0 0 24 24" aria-label="Included"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endset %}
-<div x-data="{ yearly: true }">
 
-<section class="n-page-head">
+<section class="h-hero">
     <div class="n-wrap">
-        <div class="n-hero-copy">
-            <span class="n-label">Pricing</span>
-            <h1 class="n-display n-h1" style="margin-top:18px">Market data,<em>priced for a team.</em></h1>
-            <p class="n-lede">Start with the free daily rankings. Upgrade when you need every provider, every TLD and the full history.</p>
-            <div class="n-actions">
-                <div class="n-toggle" role="group" aria-label="Billing period">
-                    <button type="button" @click="yearly = false" :class="!yearly && 'is-on'">Monthly</button>
-                    <button type="button" @click="yearly = true" :class="yearly && 'is-on'">Yearly · 2 months free</button>
-                </div>
-            </div>
+        <h1 class="n-display">Pricing</h1>
+        <div class="h-hero-grid">
+            <p>The ranking and the daily lists are free. If you need every provider in every TLD with all the history, buy the full dataset once. No subscription, no account to cancel.</p>
         </div>
     </div>
 </section>
 
-<section id="plans" class="n-section" style="scroll-margin-top:64px">
+<section id="plans" class="h-sec" style="scroll-margin-top:64px">
     <div class="n-wrap">
         {% include "_plans.html" %}
     </div>
 </section>
 
-<section class="n-section n-band">
+<section class="h-sec">
     <div class="n-wrap">
-        <div class="n-section-head">
-            <span class="n-label">Compare</span>
-            <h2 class="n-display n-h2">Every feature,<em>side by side.</em></h2>
-        </div>
-        <div class="n-window n-scroll">
-            <table class="n-table n-compare" style="min-width:640px">
+        <div class="h-sec-head"><div><h2 class="n-display">What you get</h2></div></div>
+        <div class="h-box n-scroll">
+            <table class="n-table n-compare" style="min-width:560px">
                 <thead>
-                    <tr>
-                        <th style="width:34%">Feature</th>
-                        {% for plan in plans %}<th>{{ plan.name }}</th>{% endfor %}
-                    </tr>
+                    <tr><th style="width:40%"></th>{% for plan in plans %}<th>{{ plan.name }}</th>{% endfor %}</tr>
                 </thead>
                 <tbody>
                     {% for row in plan_rows %}
@@ -91,20 +72,16 @@
     </div>
 </section>
 
-<section class="n-section">
+<section class="h-sec">
     <div class="n-wrap n-faq">
-        <div>
-            <span class="n-label">FAQ</span>
-            <h2 class="n-display n-h2" style="margin-top:14px">Questions.</h2>
-        </div>
+        <div><h2 class="n-display n-h2">Questions</h2></div>
         <div>
             {% for q, a in [
-                ("What stays free?", "The daily top 100 DNS providers, provider profiles, today's biggest moves between providers, every daily domain list and the public API. No account needed."),
-                ("Where does the market data come from?", "From the official zone files of every generic TLD (" ~ "{:,}".format(summary.tlds or 1000) ~ " of them), published daily through ICANN CZDS. A domain's nameservers show which provider runs its DNS; comparing daily snapshots shows the domains each provider wins and loses. No surveys, no self-reported figures."),
-                ("Why DNS provider and not web host?", "Nameservers are public for every domain, every day, so the numbers are complete and comparable. They usually point to the registrar or web host; providers that run DNS for others (Cloudflare, for example) appear under their own name."),
+                ("Is it a subscription?", "No. You pay once and download the full dataset as of that day, with every daily snapshot before it. Want newer data later? Buy it again when you need it."),
+                ("What stays free?", "The daily top 100 DNS providers, provider pages, today's biggest moves between providers, every daily domain list and the public API. No account needed."),
+                ("Where does the data come from?", "From the official zone files of every generic TLD (" ~ "{:,}".format(summary.tlds or 1000) ~ " of them), published daily through ICANN CZDS. A domain's nameservers show which provider runs its DNS; comparing daily snapshots shows the domains each provider wins and loses."),
                 ("Which TLDs are covered?", "Every generic TLD in ICANN CZDS: .com, .net, .org, .xyz, .shop and 1,000+ more. Country-code TLDs such as .uk or .de don't publish their zone files there and are not included."),
-                ("How do I pay?", "By card through Stripe, monthly or yearly, with an invoice for every payment. Enterprise can also pay by bank transfer."),
-                ("Can I cancel anytime?", "Yes. Monthly plans end at the end of the month you cancel in, yearly plans at the end of the year. Your exports stay yours."),
+                ("How do I pay?", "By card through Stripe, with an invoice. You get the download link right after paying."),
             ] %}
             <details {{ 'open' if loop.first }}><summary>{{ q }}</summary><p>{{ a }}</p></details>
             {% endfor %}
@@ -112,22 +89,15 @@
     </div>
 </section>
 
-<section id="early-access" class="n-closing" style="scroll-margin-top:64px">
-    <div class="n-wrap n-closing-grid">
-        <h2 class="n-display n-closing-title">Pro is<em>opening soon.</em></h2>
-        <div>
-            <p>We're onboarding the first teams by hand. Tell us which providers and TLDs you follow, and help decide what we build next.</p>
-            <div class="n-actions" style="justify-content:flex-start">
-                {% if contact_email %}
-                <a href="mailto:{{ contact_email }}?subject={{ 'Pro early access' | urlencode }}" class="n-btn n-btn-lg">Request early access</a>
-                <a href="mailto:{{ contact_email }}?subject={{ 'Enterprise data' | urlencode }}" class="n-btn n-btn-lg n-btn-ghost">Enterprise</a>
-                {% else %}
-                <a href="{{ url_for('providers_page') }}" class="n-btn n-btn-lg">See the free rankings</a>
-                {% endif %}
+<section id="buy" class="h-sec" style="scroll-margin-top:64px">
+    <div class="n-wrap">
+        <div class="h-sec-head">
+            <div>
+                <h2 class="n-display">Buying is not open yet</h2>
+                <p>Checkout comes soon. {% if contact_email %}Write to <a class="n-link" href="mailto:{{ contact_email }}?subject={{ 'Full dataset' | urlencode }}">{{ contact_email }}</a> and you get the dataset as soon as it is ready.{% else %}Until then the free ranking has today's numbers.{% endif %}</p>
             </div>
         </div>
     </div>
 </section>
 
-</div>
 {% endblock %}

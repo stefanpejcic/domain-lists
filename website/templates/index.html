@@ -43,7 +43,7 @@
       "name": "Is it free? Do I need an account or API key?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The rankings, provider profiles and every domain list are free and need no account; Pro adds every provider, share per TLD, full history and exports. Files download directly from the API (for example /api/v1/tld/com/new for today's new .com domains); the API allows 60 requests per minute per IP."
+        "text": "The ranking, provider pages and every domain list are free and need no account. The full dataset (every provider, every TLD, all daily history) is a one-time purchase. Files download directly from the API (for example /api/v1/tld/com/new for today's new .com domains); the API allows 60 requests per minute per IP."
       }
     },
     {
@@ -92,197 +92,96 @@
 
 {% block main %}
 {% set m = market %}
-{% set chk %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endset %}
 {% set arrow %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{% endset %}
+{% set paid = plans | selectattr('price') | first %}
 
-<!-- Hero -->
-<section class="n-hero">
+<section class="h-hero">
     <div class="n-wrap">
-        <div class="n-hero-copy">
-            <span class="n-pill"><span class="n-dot n-live"></span>Measured every day from {{ "{:,}".format(summary.tlds) }} ICANN zone files</span>
-            <h1 class="n-display n-h1">Who runs the internet's domains.<em>Provider by provider.</em></h1>
-            <p class="n-lede">
-                Market share, growth and the domains every DNS and hosting provider wins and loses,
-                for all {{ "{:,}".format(summary.domains) }} gTLD domains. Updated daily, no surveys.
-            </p>
-            <div class="n-actions">
-                <a href="{{ url_for('providers_page') }}" class="n-btn n-btn-lg">See the market share {{ arrow }}</a>
-                <a href="#free-lists" class="n-btn n-btn-lg n-btn-ghost">Free domain lists</a>
-            </div>
-            <ul class="n-assure">
-                <li>{{ chk }}{{ "{:,}".format(m.count if m else 0) }} providers ranked</li>
-                <li>{{ chk }}Free rankings, no account</li>
-                <li>{{ chk }}CSV, JSON and API</li>
-            </ul>
-        </div>
-
-        {% if m %}
-        {% set top_share = m.top[0].share if m.top else 1 %}
-        {% set s = m.sample %}
-        <div class="n-stage">
-            <div class="n-window">
-                <div class="n-window-bar">
-                    <span class="n-window-dots"><i></i><i></i><i></i></span>
-                    <span class="n-window-url">{{ site_url | replace('https://', '') | replace('http://', '') }}/providers</span>
-                    <span class="n-window-dots" style="visibility:hidden"><i></i><i></i><i></i></span>
-                </div>
-                <div class="n-app-head">
-                    <div>
-                        <h3>DNS provider market share</h3>
-                        <p>All gTLDs · {{ "{:,}".format(m.total) }} domains · snapshot of {{ m.date }}</p>
-                    </div>
-                    <div class="n-tabs"><span class="is-on">All gTLDs</span><span>.com</span><span>.net</span><span>.org</span><span>.xyz</span></div>
-                </div>
-                <div class="n-scroll" style="margin-top:14px">
-                    <table class="n-table">
-                        <thead>
-                            <tr><th>#</th><th>Provider</th><th>Share</th><th class="r">Domains</th><th class="r">New today</th><th class="r">Net moves</th></tr>
-                        </thead>
-                        <tbody>
-                            {% for p in m.top[:8] %}
-                            <tr>
-                                <td class="num n-dim">{{ loop.index }}</td>
-                                <td><a href="{{ url_for('provider_page', label=p.label) }}">{{ p.label | provider_name }}</a></td>
-                                <td><div class="n-bar"><div class="n-bar-track"><div class="n-bar-fill" style="width: {{ p.share / top_share * 100 }}%"></div></div><span class="num">{{ "%.1f" | format(p.share) }}%</span></div></td>
-                                <td class="r num">{{ "{:,}".format(p.domains) }}</td>
-                                <td class="r num n-up">+{{ "{:,}".format(p.new) }}</td>
-                                <td class="r num {{ 'n-up' if p.net >= 0 else 'n-down' }}">{{ "{:+,}".format(p.net) }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            {% set net = s.info.gained - s.info.lost %}
-            <div class="n-toast">
-                <div class="n-toast-head"><span class="n-dot {{ '' if net >= 0 else 'n-live' }}" style="background: var({{ '--up' if net >= 0 else '--down' }})"></span><b>{{ s.label | provider_name }}</b> · today</div>
+        <h1 class="n-display">Which provider runs every domain.</h1>
+        <div class="h-hero-grid">
+            <div>
                 <p>
-                    Won <b class="n-up">+{{ "{:,}".format(s.info.gained) }}</b> and lost <b class="n-down">−{{ "{:,}".format(s.info.lost) }}</b> domains.
-                    {% if s.flows_out %}Biggest loss: {{ "{:,}".format(s.flows_out[0].count) }} to {{ s.flows_out[0].to | provider_name }}.{% endif %}
+                    Every day we read the zone files of all {{ "{:,}".format(summary.tlds) }} generic TLDs and count
+                    how many domains each DNS provider runs, which ones are new, and which moved to another provider.
                 </p>
+                <div class="n-actions">
+                    <a href="{{ url_for('providers_page') }}" class="n-btn n-btn-lg">Full ranking {{ arrow }}</a>
+                    <a href="{{ url_for('pricing') }}" class="n-btn n-btn-lg n-btn-ghost">Buy the dataset{% if paid %}, ${{ paid.price }}{% endif %}</a>
+                </div>
             </div>
-        </div>
-        {% endif %}
-    </div>
-</section>
-
-<!-- Live numbers -->
-<section class="n-strip">
-    <div class="n-wrap">
-        <div class="n-strip-label"><span class="n-dot n-live"></span><span class="n-label">Today · {{ summary.date }}</span></div>
-        <div class="n-stats">
-            <div><b>{{ "{:,}".format(summary.domains) }}</b><span>domains tracked</span></div>
-            <div><b>{{ "{:,}".format(summary.new) }}</b><span>registered today</span></div>
-            <div><b>{{ "{:,}".format(summary.moved or 0) }}</b><span>moved provider today</span></div>
-            <div><b>{{ "{:,}".format(m.count if m else 0) }}</b><span>providers ranked</span></div>
+            <div class="h-meta">
+                <div><b class="n-mono">{{ "{:,}".format(summary.domains) }}</b> domains</div>
+                <div><b class="n-mono">{{ "{:,}".format(m.count if m else 0) }}</b> providers</div>
+                <div>Snapshot of <b>{{ summary.date }}</b></div>
+                <div>Source: ICANN CZDS zone files</div>
+            </div>
         </div>
     </div>
 </section>
 
 {% if m %}
-<!-- Lookup -->
-<section class="n-section n-band">
-    <div class="n-wrap n-try">
-        <div>
-            <span class="n-label">No account</span>
-            <h2 class="n-display n-h2" style="margin-top:14px">Look up any provider.<em>Free.</em></h2>
-            <p class="n-sub">Share, rank, new registrations and the providers it wins from and loses to, for today's snapshot.</p>
-        </div>
-        <div class="n-try-card">
-            <form class="n-try-row" x-data="{ q: '' }" @submit.prevent="const v = q.trim().toLowerCase().replace(/[^a-z0-9()+_-]/g, ''); if (v) window.location = '/providers/' + encodeURIComponent(v)">
-                <label for="provider-search" class="sr-only">Provider</label>
-                <input id="provider-search" class="n-input" x-model="q" list="provider-options" autocomplete="off" placeholder="cloudflare">
-                <button class="n-btn">Look up</button>
-            </form>
-            <datalist id="provider-options">
-                {% for l in m.search %}<option value="{{ l }}">{{ l | provider_name }}</option>{% endfor %}
-            </datalist>
-            <div class="n-chips">
-                {% for p in m.top[:6] %}<a href="{{ url_for('provider_page', label=p.label) }}">{{ p.label | provider_name }}</a>{% endfor %}
+{% set top_share = m.top[0].share if m.top else 1 %}
+<section class="h-sec">
+    <div class="n-wrap">
+        <div class="h-sec-head">
+            <div>
+                <h2 class="n-display">Biggest DNS providers</h2>
+                <p>Share of all {{ "{:,}".format(m.total) }} gTLD domains, {{ m.date }}.</p>
             </div>
-            <p class="n-fine">Providers are named after their nameservers: ns1.domaincontrol.com is GoDaddy, *.ns.cloudflare.com is Cloudflare.</p>
+            <a href="{{ url_for('providers_page') }}" class="n-link">All 100 providers</a>
+        </div>
+        <div class="h-box n-scroll">
+            <table class="n-table" style="min-width:680px">
+                <thead>
+                    <tr><th>#</th><th>Provider</th><th style="width:34%">Share</th><th class="r">Domains</th><th class="r">New today</th><th class="r">Moved in / out</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in m.top %}
+                    <tr>
+                        <td class="num n-dim">{{ loop.index }}</td>
+                        <td><a href="{{ url_for('provider_page', label=p.label) }}">{{ p.label | provider_name }}</a></td>
+                        <td><div class="n-bar"><div class="n-bar-track"><div class="n-bar-fill" style="width: {{ p.share / top_share * 100 }}%"></div></div><span class="num">{{ "%.1f" | format(p.share) }}%</span></div></td>
+                        <td class="r num">{{ "{:,}".format(p.domains) }}</td>
+                        <td class="r num">{{ "{:,}".format(p.new) }}</td>
+                        <td class="r num {{ 'n-up' if p.net >= 0 else 'n-down' }}">{{ "{:+,}".format(p.net) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </section>
-{% endif %}
 
-<!-- Features -->
-<section class="n-section">
+{% if m.flows %}
+<section class="h-sec">
     <div class="n-wrap">
-        <div class="n-section-head">
-            <span class="n-label">What we measure</span>
-            <h2 class="n-display n-h2">Every gTLD domain,<em>traced to its provider.</em></h2>
-            <p class="n-sub">Each day we read the registries' own zone files, map every domain's nameservers to the company behind them and compare with the day before.</p>
+        <div class="h-sec-head">
+            <div>
+                <h2 class="n-display">Moved today</h2>
+                <p>{{ "{:,}".format(summary.moved or 0) }} domains changed DNS provider since yesterday. The biggest groups:</p>
+            </div>
+            <a href="{{ url_for('moves') }}" class="n-link">Every domain that moved</a>
         </div>
-        <div class="n-features">
-            {% for icon, title, text, tier in [
-                ('<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>', "Market share", "Domains per provider across all gTLDs, ranked daily.", "free"),
-                ('<path d="M4 7h13l-3-3M20 17H7l3 3"/>', "Wins and losses", "Domains that moved between providers, and where they went.", "free"),
-                ('<path d="M12 5v14M5 12h14"/>', "New registrations", "Where new domains point on day one, and how many are only parked.", "free"),
-                ('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', "DNSSEC adoption", "How many of each provider's domains are signed.", "free"),
-                ('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>', "Share per TLD", "Every provider's share in each of the " ~ "{:,}".format(summary.tlds) ~ " TLDs.", "pro"),
-                ('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>', "Daily history", "Every snapshot since October 2026, so trends are visible.", "pro"),
-                ('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', "Exports", "CSV and JSON for every table, ready for a spreadsheet or BI tool.", "pro"),
-                ('<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>', "API and bulk files", "An API key for scripts, or daily files on S3 and SFTP.", "pro"),
-            ] %}
-            <div class="n-feature">
-                <svg viewBox="0 0 24 24" aria-hidden="true">{{ icon | safe }}</svg>
-                <h3>{{ title }}{% if tier == "pro" %}<span class="n-tag">Pro</span>{% endif %}</h3>
-                <p>{{ text }}</p>
+        <div class="h-moves">
+            {% for half in m.flows | slice(2) %}
+            <div class="h-box">
+                {% for f in half %}
+                <div class="h-move">
+                    <span><b>{{ f.from | provider_name }}</b> to <b>{{ f.to | provider_name }}</b></span>
+                    <span class="n-mono">{{ "{:,}".format(f.count) }}</span>
+                </div>
+                {% endfor %}
             </div>
             {% endfor %}
         </div>
     </div>
 </section>
-
-{% if m and (m.sample.flows_in or m.sample.flows_out) %}
-<!-- Flows split -->
-<section class="n-section n-band">
-    <div class="n-wrap n-split">
-        <div>
-            <span class="n-label">Provider flows</span>
-            <h2 class="n-display n-h2" style="margin-top:14px">See who is taking<em>your customers.</em></h2>
-            <p class="n-sub">When a domain's nameservers change, we record where it came from and where it went. Every day, for every provider.</p>
-            <ul class="n-list">
-                <li>{{ chk }}<span><b>Monitor competitors</b>, daily instead of quarterly.</span></li>
-                <li>{{ chk }}<span><b>Benchmark growth</b> against any provider, in any TLD.</span></li>
-                <li>{{ chk }}<span><b>Spot trends</b>: a migration wave or a TLD promo the day it starts.</span></li>
-            </ul>
-            <div class="n-actions" style="justify-content:flex-start">
-                <a href="{{ url_for('moves') }}" class="n-btn">Today's moves {{ arrow }}</a>
-            </div>
-        </div>
-        <div class="n-window">
-            <div class="n-window-bar">
-                <span class="n-window-dots"><i></i><i></i><i></i></span>
-                <span class="n-window-url">/providers/{{ m.sample.label }}</span>
-                <span class="n-window-dots" style="visibility:hidden"><i></i><i></i><i></i></span>
-            </div>
-            <div class="n-app-head" style="padding-bottom:12px">
-                <div>
-                    <h3>{{ m.sample.label | provider_name }}</h3>
-                    <p>Rank #{{ m.sample.rank }} · {{ "%.1f" | format(m.sample.share) }}% share · moves on {{ m.date }}</p>
-                </div>
-            </div>
-            <div class="n-flow">
-                {% for f in m.sample.flows_in[:3] %}
-                <div class="n-flow-row"><span>{{ f.from | provider_name }}</span><i class="n-arrow"></i><span><b>{{ f.to | provider_name }}</b></span><span class="n-mono n-up">+{{ "{:,}".format(f.count) }}</span></div>
-                {% endfor %}
-                {% for f in m.sample.flows_out[:3] %}
-                <div class="n-flow-row"><span><b>{{ f.from | provider_name }}</b></span><i class="n-arrow"></i><span>{{ f.to | provider_name }}</span><span class="n-mono n-down">−{{ "{:,}".format(f.count) }}</span></div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</section>
+{% endif %}
 {% endif %}
 
 <!-- Free lists -->
-<section id="free-lists" class="n-section" style="scroll-margin-top:64px">
+<section id="free-lists" class="h-sec" style="scroll-margin-top:64px">
     <div class="n-wrap">
-        <div class="n-section-head is-center">
-            <span class="n-label">Free, no account</span>
-        </div>
 
 
 <div
@@ -689,34 +588,30 @@
     </div>
 </section>
 
-<!-- Pricing -->
-<section class="n-section n-band" x-data="{ yearly: true }">
+<section class="h-sec">
     <div class="n-wrap">
-        <div class="n-section-head is-center">
-            <span class="n-label">Pricing</span>
-            <h2 class="n-display n-h2">Free to explore.<em>Pro when you need it all.</em></h2>
+        <div class="h-sec-head" style="justify-content:center; text-align:center">
+            <div>
+                <h2 class="n-display">Pricing</h2>
+                <p>The ranking is free. Buy the full dataset once if you need all of it.</p>
+            </div>
         </div>
         {% include "_plans.html" %}
-        <p class="n-fine" style="text-align:center; margin-top:24px"><a href="{{ url_for('pricing') }}" class="n-link">Compare every feature</a></p>
     </div>
 </section>
 
-<!-- FAQ -->
-<section class="n-section">
+<section class="h-sec">
     <div class="n-wrap n-faq">
         <div>
-            <span class="n-label">FAQ</span>
-            <h2 class="n-display n-h2" style="margin-top:14px">Questions.</h2>
+            <h2 class="n-display n-h2">Questions</h2>
         </div>
         <div>
             {% for q, a in [
                 ("Where does the data come from?", "From the official zone files of every generic TLD (.com, .net, .org, .xyz and 1,000+ more), published daily by the registries through ICANN's Centralized Zone Data Service (CZDS). A zone file lists every domain that has nameservers, with those nameservers."),
                 ("How do you know which provider runs a domain?", "From its nameservers: ns1.domaincontrol.com is GoDaddy, *.ns.cloudflare.com is Cloudflare. That's where the domain's DNS is hosted, usually its registrar or web host. Comparing two days shows the domains that moved."),
                 ("How often is it updated?", "Every zone is processed within about an hour of its registry publishing it in CZDS, once a day per zone. Most zones arrive between 00:00 and 10:00 UTC; .com usually around 06:00 UTC."),
-                ("Is it free? Do I need an account or API key?", "The rankings, provider profiles and every domain list are free and need no account; Pro adds every provider, share per TLD, full history and exports. Files download directly from the API (for example /api/v1/tld/com/new); the API allows 60 requests per minute per IP."),
-                ("What is the difference between deleted and pending drop domains?", "A deleted domain left the zone file today: it expired, was put on hold, or lost its nameservers, and it usually stays registered for 30 to 35 more days. Pending drop lists the domains that left the zone about 35 days ago and never came back, so they are expected to become available to register now."),
+                ("Is it free? Do I need an account or API key?", "The ranking, provider pages and every domain list are free and need no account. The full dataset (every provider, every TLD, all daily history) is a one-time purchase. Lists download directly from the API, for example /api/v1/tld/com/new; the API allows 60 requests per minute per IP."),
                 ("Why are .uk, .de and other country-code TLDs missing?", "ICANN CZDS only covers generic TLDs. Country-code registries don't publish their zone files there, and most don't publish them at all."),
-                ("Can AI agents and scripts use this site?", "Yes. /llms.txt summarizes the site for language models, /api/v1/openapi.json describes the API, and every list is plain gzip text with one domain per line."),
             ] %}
             <details {{ 'open' if loop.first }}><summary>{{ q }}</summary><p>{{ a }}</p></details>
             {% endfor %}
