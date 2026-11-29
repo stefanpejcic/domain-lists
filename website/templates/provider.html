@@ -60,29 +60,6 @@ Last update: <span class="font-medium text-gray-900">{{ data.last_updated }}</sp
             </div>
         </div>
 
-        <!-- Pro teaser: history + per-TLD share (placeholder chart, blurred) -->
-        <div class="n-locked mb-10">
-            <div class="n-locked-blur" aria-hidden="true">
-                <div class="flex items-center justify-between">
-                    <div class="text-lg font-semibold">Market share, last 90 days</div>
-                    <div class="text-sm">All gTLDs · .com · .net · .org</div>
-                </div>
-                <svg viewBox="0 0 600 140" class="mt-4 h-36 w-full" preserveAspectRatio="none">
-                    <polyline fill="none" stroke="#0ea5e9" stroke-width="3" points="0,90 40,86 80,88 120,80 160,78 200,82 240,70 280,66 320,68 360,58 400,60 440,52 480,48 520,50 560,40 600,36"/>
-                    <polyline fill="none" stroke="#a78bfa" stroke-width="2" points="0,110 60,108 120,112 180,104 240,106 300,100 360,102 420,96 480,98 540,92 600,94"/>
-                    <polyline fill="none" stroke="#f59e0b" stroke-width="2" points="0,60 60,64 120,62 180,70 240,72 300,76 360,74 420,80 480,82 540,86 600,88"/>
-                </svg>
-            </div>
-            <div class="n-locked-over">
-                <div>
-                    <span class="n-tag">Full dataset</span>
-                    <h3>{{ name }}'s share over time, in every TLD</h3>
-                    <p>Daily history since October 2026, share in all {{ info.tlds }} TLDs, every provider it wins from and loses to, with CSV export.</p>
-                    <a href="{{ url_for('pricing') }}" class="n-btn" style="margin-top:16px">Get the full dataset</a>
-                </div>
-            </div>
-        </div>
-
         <div class="mb-10 text-center">
             <a href="{{ url_for('moves', search=label) }}" class="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
                 Browse today's domains that moved to or from {{ name }} →
@@ -125,11 +102,6 @@ Last update: <span class="font-medium text-gray-900">{{ data.last_updated }}</sp
                         <td class="px-5 py-3 text-right font-medium">{{ "{:,}".format(count) }}</td>
                     </tr>
                     {% endfor %}
-                    {% if info.tlds > info.by_tld | length %}
-                    <tr class="bg-gray-50">
-                        <td colspan="2" class="px-5 py-3 text-sm text-gray-600"><span class="badge-pro mr-2">Full dataset</span>{{ info.tlds - info.by_tld | length }} more TLDs, with share and daily history. <a href="{{ url_for('pricing') }}#plans" class="font-medium text-sky-600 hover:text-sky-800">See plans →</a></td>
-                    </tr>
-                    {% endif %}
                 </tbody>
             </table>
         </div>

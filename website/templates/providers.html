@@ -120,10 +120,6 @@ Last update: <span class="font-medium text-gray-900">{{ data.last_updated }}</sp
                     {% endfor %}
                 </tbody>
             </table>
-            <div class="flex flex-col items-center justify-between gap-3 border-t bg-gray-50 px-5 py-4 text-sm sm:flex-row">
-                <span class="text-gray-600"><span class="badge-pro mr-2">Full dataset</span>All {{ "{:,}".format(data.providers | length) }} providers, share in every TLD, daily history, as CSV and JSON.</span>
-                <a href="{{ url_for('pricing') }}#plans" class="font-medium text-sky-600 hover:text-sky-800">See plans →</a>
-            </div>
         </div>
 
         <div class="rounded-xl border bg-white shadow-sm overflow-x-auto">

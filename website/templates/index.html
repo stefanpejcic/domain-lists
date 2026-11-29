@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Domain market share by DNS provider + free domain lists for {{ "{:,}".format(summary.tlds) }} TLDs | {{ site_name }}{% endblock %}
+{% block title %}Free domain lists: all, newly registered and deleted domains in {{ "{:,}".format(summary.tlds) }} TLDs | {{ site_name }}{% endblock %}
 
-{% block description %}Daily DNS and hosting market share for {{ "{:,}".format(summary.domains) }} domains in {{ "{:,}".format(summary.tlds) }} gTLDs: every provider's share, growth and the domains it wins and loses. Plus free lists of registered, newly registered and deleted domains.{% endblock %}
+{% block description %}Free daily lists of {{ "{:,}".format(summary.domains) }} registered domains in {{ "{:,}".format(summary.tlds) }} gTLDs from ICANN zone files: newly registered domains, deleted and pending delete domains, DNS provider changes. No sign-up, no API key.{% endblock %}
 
 {% block body_data %}
 <script id="tlds-data" type="application/json">
@@ -43,7 +43,7 @@
       "name": "Is it free? Do I need an account or API key?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The ranking, provider pages and every domain list are free and need no account. The full dataset (every provider, every TLD, all daily history) is a one-time purchase. Files download directly from the API (for example /api/v1/tld/com/new for today's new .com domains); the API allows 60 requests per minute per IP."
+        "text": "Everything is free and needs no account. Files download directly from the API (for example /api/v1/tld/com/new for today's new .com domains); the API allows 60 requests per minute per IP."
       }
     },
     {
@@ -90,99 +90,44 @@
 </script>
 {% endblock %}
 
-{% block main %}
-{% set m = market %}
-{% set arrow %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{% endset %}
-{% set paid = plans | selectattr('price') | first %}
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..800&display=swap">
+<style>
+    /* closing call-to-action band, uptime.rs style */
+    .closing { margin-top: 64px; background: #08283a; color: #e6f1f7; padding: 96px 0; }
+    @media (min-width: 768px) { .closing { padding: 128px 0; } }
+    .closing-grid { display: grid; gap: 48px; align-items: end; }
+    @media (min-width: 960px) { .closing-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 88px; } }
+    .closing-title { max-width: 16ch; margin: 0; font-family: "Archivo", ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-stretch: 72%; font-size: clamp(2.6rem, 6.4vw, 5.25rem); line-height: .94; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; }
+    .closing-title em { font-style: normal; display: block; color: #8fbdd6; }
+    .closing p { margin: 0; color: #8fbdd6; font-size: 17px; line-height: 28px; }
+    .closing-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .closing-btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 12px; border: 1px solid #e6f1f7; background: #e6f1f7; color: #08283a; font-weight: 600; font-size: 15px; text-decoration: none; transition: transform .14s; }
+    .closing-btn:hover { transform: translateY(-1px); }
+    .closing-btn.ghost { background: transparent; color: #e6f1f7; border-color: rgba(255, 255, 255, .25); }
+    .closing-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    html[data-mode="dark"] .closing { background: #071c28; }
+</style>
+{% endblock %}
 
-<section class="h-hero">
-    <div class="n-wrap">
-        <h1 class="n-display">Which provider runs every domain.</h1>
-        <div class="h-hero-grid">
-            <div>
-                <p>
-                    Every day we read the zone files of all {{ "{:,}".format(summary.tlds) }} generic TLDs and count
-                    how many domains each DNS provider runs, which ones are new, and which moved to another provider.
-                </p>
-                <div class="n-actions">
-                    <a href="{{ url_for('providers_page') }}" class="n-btn n-btn-lg">Full ranking {{ arrow }}</a>
-                    <a href="{{ url_for('pricing') }}" class="n-btn n-btn-lg n-btn-ghost">Buy the dataset{% if paid %}, ${{ paid.price }}{% endif %}</a>
-                </div>
-            </div>
-            <div class="h-meta">
-                <div><b class="n-mono">{{ "{:,}".format(summary.domains) }}</b> domains</div>
-                <div><b class="n-mono">{{ "{:,}".format(m.count if m else 0) }}</b> providers</div>
-                <div>Snapshot of <b>{{ summary.date }}</b></div>
-                <div>Source: ICANN CZDS zone files</div>
+{% block before_footer %}
+<section class="closing">
+    <div class="mx-auto max-w-7xl px-6 closing-grid">
+        <h2 class="closing-title">Know your market<em>before your competitors do.</em></h2>
+        <div>
+            <p>Every new domain, every drop and every move between DNS providers, the day it shows up in the zone files. Free, no account.</p>
+            <div class="closing-actions">
+                <a href="{{ url_for('providers_page') }}" class="closing-btn">DNS provider market share <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="{{ url_for('api_index') }}" class="closing-btn ghost">Use the API</a>
             </div>
         </div>
     </div>
 </section>
+{% endblock %}
 
-{% if m %}
-{% set top_share = m.top[0].share if m.top else 1 %}
-<section class="h-sec">
-    <div class="n-wrap">
-        <div class="h-sec-head">
-            <div>
-                <h2 class="n-display">Biggest DNS providers</h2>
-                <p>Share of all {{ "{:,}".format(m.total) }} gTLD domains, {{ m.date }}.</p>
-            </div>
-            <a href="{{ url_for('providers_page') }}" class="n-link">All 100 providers</a>
-        </div>
-        <div class="h-box n-scroll">
-            <table class="n-table" style="min-width:680px">
-                <thead>
-                    <tr><th>#</th><th>Provider</th><th style="width:34%">Share</th><th class="r">Domains</th><th class="r">New today</th><th class="r">Moved in / out</th></tr>
-                </thead>
-                <tbody>
-                    {% for p in m.top %}
-                    <tr>
-                        <td class="num n-dim">{{ loop.index }}</td>
-                        <td><a href="{{ url_for('provider_page', label=p.label) }}">{{ p.label | provider_name }}</a></td>
-                        <td><div class="n-bar"><div class="n-bar-track"><div class="n-bar-fill" style="width: {{ p.share / top_share * 100 }}%"></div></div><span class="num">{{ "%.1f" | format(p.share) }}%</span></div></td>
-                        <td class="r num">{{ "{:,}".format(p.domains) }}</td>
-                        <td class="r num">{{ "{:,}".format(p.new) }}</td>
-                        <td class="r num {{ 'n-up' if p.net >= 0 else 'n-down' }}">{{ "{:+,}".format(p.net) }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
-
-{% if m.flows %}
-<section class="h-sec">
-    <div class="n-wrap">
-        <div class="h-sec-head">
-            <div>
-                <h2 class="n-display">Moved today</h2>
-                <p>{{ "{:,}".format(summary.moved or 0) }} domains changed DNS provider since yesterday. The biggest groups:</p>
-            </div>
-            <a href="{{ url_for('moves') }}" class="n-link">Every domain that moved</a>
-        </div>
-        <div class="h-moves">
-            {% for half in m.flows | slice(2) %}
-            <div class="h-box">
-                {% for f in half %}
-                <div class="h-move">
-                    <span><b>{{ f.from | provider_name }}</b> to <b>{{ f.to | provider_name }}</b></span>
-                    <span class="n-mono">{{ "{:,}".format(f.count) }}</span>
-                </div>
-                {% endfor %}
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-{% endif %}
-{% endif %}
-
-<!-- Free lists -->
-<section id="free-lists" class="h-sec" style="scroll-margin-top:64px">
-    <div class="n-wrap">
-
+{% block content %}
 
 <div
     class="max-w-3xl mx-auto text-center mb-10"
@@ -197,11 +142,11 @@
     }"
 >
     <!-- Heading (Defaults to Domains) -->
-    <h2 class="mx-auto text-3xl font-bold text-gray-900 sm:text-4xl sm:leading-none sm:tracking-tight">
+    <h1 class="mx-auto text-3xl font-bold text-gray-900 sm:text-4xl sm:leading-none sm:tracking-tight">
         <span x-show="kind === 'domains'">List of all registered domains in all zones</span>
         <template x-if="kind === 'new'"><span>List of newly registered domains in all zones</span></template>
         <template x-if="kind === 'deleted'"><span>List of deleted domains in all zones</span></template>
-    </h2>
+    </h1>
 
     <!-- Subtitle (Defaults to Domains) -->
     <p class="mt-2 text-xl text-gray-600">
@@ -585,53 +530,36 @@
 
 
 
-    </div>
-</section>
-
-<section class="h-sec">
-    <div class="n-wrap">
-        <div class="h-sec-head" style="justify-content:center; text-align:center">
-            <div>
-                <h2 class="n-display">Pricing</h2>
-                <p>The ranking is free. Buy the full dataset once if you need all of it.</p>
-            </div>
-        </div>
-        {% include "_plans.html" %}
-    </div>
-</section>
-
-<section class="h-sec">
-    <div class="n-wrap n-faq">
+<section class="mt-12 max-w-3xl mx-auto">
+    <h2 class="text-2xl font-bold text-gray-900">Frequently asked questions</h2>
+    <dl class="mt-6 space-y-6">
         <div>
-            <h2 class="n-display n-h2">Questions</h2>
+            <dt class="font-semibold text-gray-900">Where does the data come from?</dt>
+            <dd class="mt-1 text-gray-600">From the official zone files of every generic TLD (.com, .net, .org, .xyz and 1,000+ more), published daily by the registries through ICANN's Centralized Zone Data Service (CZDS). A zone file lists every domain that has nameservers, with those nameservers.</dd>
         </div>
         <div>
-            {% for q, a in [
-                ("Where does the data come from?", "From the official zone files of every generic TLD (.com, .net, .org, .xyz and 1,000+ more), published daily by the registries through ICANN's Centralized Zone Data Service (CZDS). A zone file lists every domain that has nameservers, with those nameservers."),
-                ("How do you know which provider runs a domain?", "From its nameservers: ns1.domaincontrol.com is GoDaddy, *.ns.cloudflare.com is Cloudflare. That's where the domain's DNS is hosted, usually its registrar or web host. Comparing two days shows the domains that moved."),
-                ("How often is it updated?", "Every zone is processed within about an hour of its registry publishing it in CZDS, once a day per zone. Most zones arrive between 00:00 and 10:00 UTC; .com usually around 06:00 UTC."),
-                ("Is it free? Do I need an account or API key?", "The ranking, provider pages and every domain list are free and need no account. The full dataset (every provider, every TLD, all daily history) is a one-time purchase. Lists download directly from the API, for example /api/v1/tld/com/new; the API allows 60 requests per minute per IP."),
-                ("Why are .uk, .de and other country-code TLDs missing?", "ICANN CZDS only covers generic TLDs. Country-code registries don't publish their zone files there, and most don't publish them at all."),
-            ] %}
-            <details {{ 'open' if loop.first }}><summary>{{ q }}</summary><p>{{ a }}</p></details>
-            {% endfor %}
+            <dt class="font-semibold text-gray-900">How often is it updated?</dt>
+            <dd class="mt-1 text-gray-600">Every zone is processed within about an hour of its registry publishing it in CZDS, once a day per zone. Most zones arrive between 00:00 and 10:00 UTC; .com usually around 06:00 UTC.</dd>
         </div>
-    </div>
+        <div>
+            <dt class="font-semibold text-gray-900">Is it free? Do I need an account or API key?</dt>
+            <dd class="mt-1 text-gray-600">Everything is free and needs no account. Files download directly from the API (for example /api/v1/tld/com/new for today's new .com domains); the API allows 60 requests per minute per IP.</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-gray-900">What is the difference between deleted and pending drop domains?</dt>
+            <dd class="mt-1 text-gray-600">A deleted domain left the zone file today: it expired, was put on hold, or lost its nameservers, and it usually stays registered for 30 to 35 more days. Pending drop lists the domains that left the zone about 35 days ago and never came back, so they are expected to become available to register now.</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-gray-900">Why are .uk, .de and other country-code TLDs missing?</dt>
+            <dd class="mt-1 text-gray-600">ICANN CZDS only covers generic TLDs. Country-code registries don't publish their zone files there, and most don't publish them at all.</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-gray-900">Can AI agents and scripts use this site?</dt>
+            <dd class="mt-1 text-gray-600">Yes. /llms.txt summarizes the site for language models, /api/v1/openapi.json describes the API, and every list is plain gzip text with one domain per line.</dd>
+        </div>
+    </dl>
 </section>
 
-<!-- Closing -->
-<section class="n-closing">
-    <div class="n-wrap n-closing-grid">
-        <h2 class="n-display n-closing-title">Know your market<em>before your competitors do.</em></h2>
-        <div>
-            <p>Pro is opening to the first teams now: every provider, every TLD and the full daily history.</p>
-            <div class="n-actions" style="justify-content:flex-start">
-                <a href="{{ url_for('pricing') }}#early-access" class="n-btn n-btn-lg">Request early access {{ arrow }}</a>
-                <a href="{{ url_for('providers_page') }}" class="n-btn n-btn-lg n-btn-ghost">Free rankings</a>
-            </div>
-        </div>
-    </div>
-</section>
 {% endblock %}
 
 {% block footer_right %}
